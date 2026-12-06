@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Thief — steal words from the Librarian's vault</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="masthead">
+    <div>
+      <h1 class="title">WORD THIEF</h1>
+      <p class="tagline">Steal words from the Librarian's vault — before she locks them away.</p>
+    </div>
+    <div class="masthead-buttons">
+      <button type="button" id="howto-button" class="btn btn-small">How to play</button>
+      <button type="button" id="mute-button" class="btn btn-small">Sound: on</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel hud" aria-label="Score">
+      <div class="hud-row">
+        <span class="hud-label">Your score</span>
+        <span class="hud-value" id="score">0</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">Librarian's haul</span>
+        <span class="hud-value haul-value" id="haul">0</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">Timer</span>
+        <span class="hud-value" id="timer">3:00</span>
+      </div>
+      <div class="timer-track"><div class="timer-bar" id="timer-bar"></div></div>
+      <div class="hud-row">
+        <span class="hud-label">Combo</span>
+        <span class="hud-value" id="combo">COMBO x1</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">Words stolen</span>
+        <span class="hud-value" id="words-count">0</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">Best word</span>
+        <span class="hud-value hud-small" id="best-word">—</span>
+      </div>
+      <p class="hud-note">Beat the Librarian's haul when the clock runs out.</p>
+    </section>
+
+    <section class="panel board" aria-label="Letter grid">
+      <div class="grid" id="grid" role="grid" aria-label="5 by 5 letter grid"></div>
+      <div class="trace-row">
+        <div class="trace-word is-empty" id="trace-word">Trace a word…</div>
+        <button type="button" id="submit-word" class="btn btn-steal" disabled>Steal it</button>
+        <button type="button" id="clear-trace" class="btn">Clear</button>
+      </div>
+      <div class="board-actions">
+        <button type="button" id="hint-button" class="btn btn-small">Hint (<span id="hints-left">3</span> left)</button>
+        <span class="board-hint">Click tiles, or type the letters. Enter steals, Backspace undoes.</span>
+      </div>
+      <p class="message message-info" id="message" role="status">Steal words from the grid. Beat the Librarian’s haul!</p>
+    </section>
+
+    <section class="panel side" aria-label="History">
+      <h2 class="side-title">Stolen words</h2>
+      <ul class="history" id="stolen-list">
+        <li class="history-empty">No words stolen yet.</li>
+      </ul>
+      <h2 class="side-title">The Librarian's log</h2>
+      <ul class="history" id="librarian-log">
+        <li class="history-empty">The Librarian is watching…</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="overlay" id="start-screen">
+    <div class="overlay-card">
+      <h2 class="overlay-title">WORD THIEF</h2>
+      <p class="overlay-lede">The Librarian keeps every word locked in her vault. You have three minutes to steal as many as you can — and outscore her.</p>
+      <h3>How to play</h3>
+      <ul class="rules">
+        <li><strong>Trace words</strong> on the 5×5 grid: click touching tiles (including diagonals), or type the letters. Each tile once per word.</li>
+        <li><strong>Steal it</strong> with the button or Enter. Words need at least 3 letters and must be in the vault's dictionary.</li>
+        <li><strong>Stolen letters vanish</strong> and fresh ones drop from above — the board never sits still.</li>
+        <li><strong>Rare letters pay more.</strong> Longer words pay much more: a 5-letter word doubles its letters, a 7-letter word triples them.</li>
+        <li><strong>Combos:</strong> if your next word shares a letter with the last one you stole, the whole word pays double, then triple, and so on.</li>
+        <li><strong>The Librarian fights back.</strong> Every 15 seconds she locks a letter you cannot use; every 30 seconds she shelves a whole word off the board into her own haul.</li>
+        <li><strong>Win the round</strong> by finishing the 3 minutes with a higher score than her haul.</li>
+      </ul>
+      <h3>Controls</h3>
+      <p class="controls">Mouse: click tiles to trace, click a traced tile to cut back, Enter or “Steal it” to submit, Esc to clear. Keyboard: type letters to trace, Backspace to undo, Enter to steal, Esc to clear.</p>
+      <div class="overlay-actions">
+        <button type="button" id="play-button" class="btn btn-steal btn-big">Start the heist</button>
+        <button type="button" id="close-howto" class="btn" hidden>Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="end-screen" hidden>
+    <div class="overlay-card">
+      <h2 class="overlay-title" id="end-title">You out-thieved the Librarian!</h2>
+      <p class="overlay-lede" id="end-line"></p>
+      <dl class="stats">
+        <div><dt>Your score</dt><dd id="stat-score">0</dd></div>
+        <div><dt>Librarian's haul</dt><dd id="stat-haul">0</dd></div>
+        <div><dt>Words stolen</dt><dd id="stat-words">0</dd></div>
+        <div><dt>Best word</dt><dd id="stat-best">—</dd></div>
+        <div><dt>Best combo</dt><dd id="stat-combo">x1</dd></div>
+      </dl>
+      <div class="overlay-actions">
+        <button type="button" id="play-again-button" class="btn btn-steal btn-big">Steal again</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { boot } from './src/main.js';
+boot();
+</script>
+</body>
+</html>
